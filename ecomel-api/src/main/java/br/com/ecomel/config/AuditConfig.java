@@ -12,14 +12,11 @@ import java.util.Optional;
 @EnableJpaAuditing
 public class AuditConfig {
 
-    // O uso do ":ECOMEL" garante que, se a chave não for encontrada, 
-    // o sistema use esse valor padrão em vez de lançar uma exceção.
     @Value("${user.ecomel:ECOMEL}")
     private String userEcomel;
-	
+
     @Bean
     public AuditorAware<String> auditorProvider() {
-        // O Lambda captura (ou deveria) o valor da variável injetada pelo @Value
         return () -> Optional.ofNullable(userEcomel);
     }
 }

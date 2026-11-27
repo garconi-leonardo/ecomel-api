@@ -28,13 +28,13 @@ public class OrdemExecucao extends BaseAuditavel {
 	private OrdemFavo ordemVenda;
 
     /**
-     * 🔹 Quantidade de FAVOS negociada
+     * Quantidade de FAVOS negociada
      */
     @Column(nullable = false, precision = 20, scale = 8)
     private BigDecimal quantidade;
 
     /**
-     * 🔹 Preço unitário da execução (em ECM)
+     * Preço unitário da execução (em ECM)
      */
     @Column(name = "preco_execucao", nullable = false, precision = 20, scale = 18)
     private BigDecimal precoExecucao;

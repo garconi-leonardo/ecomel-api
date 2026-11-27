@@ -40,10 +40,6 @@ public class Carteira extends BaseAuditavel {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    // =========================================
-    // 🔥 SALDOS DERIVADOS
-    // =========================================
-
     public BigDecimal getSaldoEcomelDisponivel() {
         return tokenEcomel.subtract(tokenEcomelBloqueado);
     }
@@ -53,7 +49,7 @@ public class Carteira extends BaseAuditavel {
     }
 
     /**
-     * 🔥 SALDO REAL (DERIVADO DO ÍNDICE)
+     * Saldo real (derivado do índice)
      */
     public BigDecimal getSaldoReal(BigDecimal indiceAtual) {
         if (indiceAtual == null || indiceAtual.compareTo(BigDecimal.ZERO) <= 0) {
@@ -65,10 +61,6 @@ public class Carteira extends BaseAuditavel {
                 .setScale(2, RoundingMode.DOWN);
     }
 
-    // =========================================
-    // 🔥 VALIDAÇÕES
-    // =========================================
-
     public boolean temSaldoEcomelSuficiente(BigDecimal valor) {
         return getSaldoEcomelDisponivel().compareTo(valor) >= 0;
     }
@@ -76,10 +68,6 @@ public class Carteira extends BaseAuditavel {
     public boolean temSaldoFavosSuficiente(BigDecimal quantidade) {
         return getSaldoFavosDisponivel().compareTo(quantidade) >= 0;
     }
-
-    // =========================================
-    // 🔥 BLOQUEIO
-    // =========================================
 
     public void bloquearEcomel(BigDecimal valor) {
         if (!temSaldoEcomelSuficiente(valor)) {
@@ -102,10 +90,6 @@ public class Carteira extends BaseAuditavel {
     public void liberarFavos(BigDecimal quantidade) {
         this.saldoFavosBloqueado = this.saldoFavosBloqueado.subtract(quantidade);
     }
-
-    // =========================================
-    // 🔥 MOVIMENTAÇÃO
-    // =========================================
 
     public void creditarEcomel(BigDecimal valor) {
         this.tokenEcomel = this.tokenEcomel.add(valor);

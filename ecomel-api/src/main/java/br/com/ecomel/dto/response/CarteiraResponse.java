@@ -2,48 +2,28 @@ package br.com.ecomel.dto.response;
 
 import java.math.BigDecimal;
 
+/**
+ * Saldos de uma carteira.
+ *
+ * @param codigoCarteira        código público da carteira (ex.: AAA000)
+ * @param tokenEcomel           total de ECM, incluindo o valor bloqueado em ordens
+ * @param saldoEcomelDisponivel ECM livre para uso
+ * @param saldoRealECM          valor do saldo em ECM multiplicado pelo índice atual
+ * @param saldoFavos            total de FAVOS, incluindo o valor bloqueado em ordens
+ * @param saldoFavosDisponivel  FAVOS livres para negociação
+ * @param favosEmOrdem          FAVOS bloqueados em ordens de venda abertas
+ * @param ecmEmOrdem            ECM bloqueado em ordens de compra abertas
+ * @param indiceAtual           índice global usado no cálculo
+ */
 public record CarteiraResponse(
-
-    String codigoCarteira,	//
-
-    BigDecimal tokenEcomel,     // Quantidade TOTAL de tokens ECOMEL (inclui disponível + bloqueado)
-
-    BigDecimal saldoEcomelDisponivel, // ECM livre para uso (tokenEcomel - bloqueado)
-
-    BigDecimal saldoRealECM,    // Valor valorizado (tokenEcomel * indiceAtual)
-
-    BigDecimal saldoFavos,      // Quantidade TOTAL de FAVOS (inclui disponível + bloqueado)
-
-    BigDecimal saldoFavosDisponivel, // FAVOS livres para negociação
-
-    BigDecimal favosEmOrdem,    // FAVOS bloqueados em ordens de venda abertas
-
-    BigDecimal ecmEmOrdem,      // ECM bloqueado em ordens de compra abertas
-
-    BigDecimal indiceAtual      // Índice atual para transparência do cálculo
-
+        String codigoCarteira,
+        BigDecimal tokenEcomel,
+        BigDecimal saldoEcomelDisponivel,
+        BigDecimal saldoRealECM,
+        BigDecimal saldoFavos,
+        BigDecimal saldoFavosDisponivel,
+        BigDecimal favosEmOrdem,
+        BigDecimal ecmEmOrdem,
+        BigDecimal indiceAtual
 ) {
-
-    // Construtor explícito para garantir a ordem e facilitar chamadas
-    public CarteiraResponse(
-            String codigoCarteira,
-            BigDecimal tokenEcomel,
-            BigDecimal saldoEcomelDisponivel,
-            BigDecimal saldoRealECM,
-            BigDecimal saldoFavos,
-            BigDecimal saldoFavosDisponivel,
-            BigDecimal favosEmOrdem,
-            BigDecimal ecmEmOrdem,
-            BigDecimal indiceAtual
-    ) {
-        this.codigoCarteira = codigoCarteira;
-        this.tokenEcomel = tokenEcomel;
-        this.saldoEcomelDisponivel = saldoEcomelDisponivel;
-        this.saldoRealECM = saldoRealECM;
-        this.saldoFavos = saldoFavos;
-        this.saldoFavosDisponivel = saldoFavosDisponivel;
-        this.favosEmOrdem = favosEmOrdem;
-        this.ecmEmOrdem = ecmEmOrdem;
-        this.indiceAtual = indiceAtual;
-    }
 }

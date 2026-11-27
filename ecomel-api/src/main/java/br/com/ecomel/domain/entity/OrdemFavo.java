@@ -1,8 +1,8 @@
 package br.com.ecomel.domain.entity;
 
 import br.com.ecomel.domain.entity.base.BaseAuditavel;
-import br.com.ecomel.domain.enums.TipoOrdem; // COMPRA, VENDA
-import br.com.ecomel.domain.enums.StatusOrdem; // ABERTA, PARCIAL, EXECUTADA, CANCELADA
+import br.com.ecomel.domain.enums.TipoOrdem;
+import br.com.ecomel.domain.enums.StatusOrdem;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

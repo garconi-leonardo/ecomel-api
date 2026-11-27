@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "indice_global")
-@Getter // Garante o getIndiceFavoAcumulado() e getValor()
+@Getter
 @Setter
 @NoArgsConstructor
 public class IndiceGlobal extends BaseAuditavel {
@@ -25,7 +25,6 @@ public class IndiceGlobal extends BaseAuditavel {
     @Column(nullable = false, precision = 38, scale = 18)
     private BigDecimal valor = BigDecimal.ONE;
 
-    // Novo campo para o Índice de Distribuição de Favos
     @Column(nullable = false, precision = 38, scale = 18)
     private BigDecimal indiceFavoAcumulado = BigDecimal.ZERO;
     

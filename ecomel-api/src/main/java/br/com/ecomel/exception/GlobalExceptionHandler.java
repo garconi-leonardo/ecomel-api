@@ -9,22 +9,19 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // Trata erros de lógica de negócio
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusiness(BusinessException ex) {
-        logger.error("Erro de negócio: {}", ex.getMessage()); // Log de aviso
+        logger.warn("Erro de negócio: {}", ex.getMessage());
         
         ApiError error = new ApiError(
             HttpStatus.BAD_REQUEST.value(),
@@ -35,34 +32,31 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
-    // Trata erros de validação (@Valid)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
         List<String> errors = ex.getBindingResult().getFieldErrors()
                 .stream()
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
-                .collect(Collectors.toList());
+                .toList();
 
-        logger.error("Erro de validação: {}", errors);
+        logger.warn("Erro de validação: {}", errors);
 
         ApiError error = new ApiError(
             HttpStatus.UNPROCESSABLE_ENTITY.value(),
-            "Erro de validação nos campos: " + ex.getMessage(), // getMessage() incluído aqui
+            "Erro de validação nos campos informados.",
             LocalDateTime.now(),
             errors
         );
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
     }
 
-    // Trata erros genéricos (Runtime)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneral(Exception ex) {
-        // O segundo parâmetro 'ex' no logger.error imprime o Stack Trace completo no console
-        logger.error("Erro interno não esperado: ", ex); 
+        logger.error("Erro interno não esperado", ex);
 
         ApiError error = new ApiError(
             HttpStatus.INTERNAL_SERVER_ERROR.value(),
-            "Erro interno: " + ex.getMessage(), // getMessage() incluído aqui
+            "Erro interno. Tente novamente mais tarde.",
             LocalDateTime.now(),
             null
         );

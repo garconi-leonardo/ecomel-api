@@ -22,7 +22,7 @@ public class OrdemFavoController {
     private final OrdemFavoService service;
 
     /**
-     * 🔥 Criar ordem (COMPRA ou VENDA)
+     * Criar ordem (COMPRA ou VENDA)
      */
     @PostMapping
     @Operation(summary = "Criar ordem", description = "Envia uma ordem para o matching engine")
@@ -34,7 +34,7 @@ public class OrdemFavoController {
     }
 
     /**
-     * 🔥 Cancelar ordem
+     * Cancelar ordem
      */
     @DeleteMapping("/{ordemId}")
     @Operation(summary = "Cancelar ordem", description = "Cancela uma ordem aberta")
@@ -47,7 +47,7 @@ public class OrdemFavoController {
     }
 
     /**
-     * 🔥 Minhas ordens (abertas + parciais)
+     * Minhas ordens (abertas + parciais)
      */
     @GetMapping("/minhas")
     @Operation(summary = "Listar minhas ordens")

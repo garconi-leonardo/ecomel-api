@@ -59,7 +59,6 @@ public class MatchingEngineService {
             atualizarStatus(aberta);
             ordemRepository.save(aberta);
 
-            // 🔥 REGISTRO CORRIGIDO
             registrarExecucao(novaOrdem, aberta, qtdNegociada, precoExecucao);
         }
 
@@ -124,9 +123,6 @@ public class MatchingEngineService {
         carteiraRepository.save(vendedor);
     }
 
-    /**
-     * 🔥 CORREÇÃO PRINCIPAL AQUI
-     */
     private void registrarExecucao(
             OrdemFavo nova,
             OrdemFavo aberta,
@@ -139,8 +135,8 @@ public class MatchingEngineService {
         OrdemFavo ordemCompra = (nova.getTipo() == TipoOrdem.COMPRA) ? nova : aberta;
         OrdemFavo ordemVenda  = (nova.getTipo() == TipoOrdem.VENDA) ? nova : aberta;
 
-        execucao.setOrdemCompra(ordemCompra); // ✅ agora é objeto
-        execucao.setOrdemVenda(ordemVenda);   // ✅ agora é objeto
+        execucao.setOrdemCompra(ordemCompra); //  agora é objeto
+        execucao.setOrdemVenda(ordemVenda);   //  agora é objeto
         execucao.setQuantidade(qtd);
         execucao.setPrecoExecucao(precoExecucao);
         execucao.setCriadoEm(LocalDateTime.now());

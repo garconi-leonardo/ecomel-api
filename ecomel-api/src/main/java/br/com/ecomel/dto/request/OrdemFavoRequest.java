@@ -24,5 +24,5 @@ public record OrdemFavoRequest(
     BigDecimal precoUnitario,
 
     @NotBlank(message = "RequestKey é obrigatório")
-    String requestKey // 🔥 idempotência (anti duplicação)
+    String requestKey
 ) {}

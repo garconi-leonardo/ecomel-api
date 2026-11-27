@@ -30,9 +30,6 @@ public class UsuarioService {
     private final CarteiraService carteiraService;
     private final IndiceGlobalRepository indiceRepository;
 
-    // ===============================
-    // 🔥 CRIAÇÃO DE USUÁRIO
-    // ===============================
     @Transactional
     public UsuarioResponse salvar(UsuarioRequest request) {
 
@@ -49,7 +46,6 @@ public class UsuarioService {
         usuario.setStatus(StatusUsuario.ATIVO);
         usuario.setAtivo(true);
 
-        // 🔥 Criar carteira vinculada
         Carteira carteira = new Carteira();
         carteira.setUsuario(usuario);
         carteira.setCodigoCarteira(gerarNovoCodigoValido());
@@ -67,9 +63,6 @@ public class UsuarioService {
         return buscarPorId(salvo.getId());
     }
 
-    // ===============================
-    // 🔥 EDIÇÃO
-    // ===============================
     @Transactional
     public void editar(Long id, UsuarioRequest request) {
 
@@ -92,9 +85,6 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-    // ===============================
-    // 🔥 INATIVAÇÃO (REGRA FINANCEIRA)
-    // ===============================
     @Transactional
     public void inativar(Long id) {
 
@@ -131,9 +121,6 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-    // ===============================
-    // 🔥 BUSCA
-    // ===============================
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPorId(Long id) {
 
@@ -155,9 +142,6 @@ public class UsuarioService {
         );
     }
 
-    // ===============================
-    // 🔥 GERADOR DE CARTEIRA
-    // ===============================
     private String gerarNovoCodigoValido() {
 
         String ultimo = carteiraRepository.findMaxCodigoCarteira();

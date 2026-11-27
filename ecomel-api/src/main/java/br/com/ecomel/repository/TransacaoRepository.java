@@ -23,7 +23,7 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     List<Transacao> findByCarteiraDestinoUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
 	 
     /*
-	 *   Verifica se uma transação com já existe.
+	 * Verifica se já existe uma transação com a chave de idempotência informada.
 	 */    
 	boolean existsByRequestKey(String requestKey);
 }

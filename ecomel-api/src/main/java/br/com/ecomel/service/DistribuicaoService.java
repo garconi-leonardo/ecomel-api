@@ -52,12 +52,10 @@ public class DistribuicaoService {
 
         BigDecimal ganho = diferenca.multiply(carteira.getSaldoFavos());
 
-        //crédito em ECOMEL (mel virando token)
         carteira.setTokenEcomel(
             carteira.getTokenEcomel().add(ganho)
         );
 
-        //atualizar checkpoint
         carteira.setUltimoIndiceFavo(indiceAtual);
     }
 

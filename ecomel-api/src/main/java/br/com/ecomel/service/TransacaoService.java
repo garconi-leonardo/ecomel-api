@@ -211,10 +211,6 @@ public class TransacaoService {
                 )).toList();
     }
 
-    // =========================
-    // 🔧 MÉTODOS AUXILIARES
-    // =========================
-
     private void verificarIdempotencia(String requestKey) {
         if (requestKey != null && transacaoRepository.existsByRequestKey(requestKey)) {
             throw new BusinessException("Transação já processada.");

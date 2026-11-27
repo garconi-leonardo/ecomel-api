@@ -18,5 +18,5 @@ public record SaqueRequest(
     BigDecimal valor,
     
     @NotBlank 
-    String requestKey // UUID único gerado no clique do botão
+    String requestKey // chave de idempotência gerada pelo cliente
 ) {}

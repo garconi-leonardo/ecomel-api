@@ -2,10 +2,11 @@ package br.com.ecomel.util;
 
 import org.springframework.stereotype.Component;
 
+/**
+ * Gera o próximo código de carteira em sequência (AAA999 -> AAB000).
+ */
 @Component
 public class GeradorCodigoCarteira {
-	
-	//Esta classe gerencia a lógica de incremento (AAA999 -> AAB000).
 
     public String incrementar(String ultimoCodigo) {
         if (ultimoCodigo == null || ultimoCodigo.isBlank()) {

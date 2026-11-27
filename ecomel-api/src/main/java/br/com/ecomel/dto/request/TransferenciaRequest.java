@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 public record TransferenciaRequest(
     @NotNull Long usuarioOrigemId,
-    @NotNull Long usuarioDestinoId, // Ex: AAA111
+    @NotNull Long usuarioDestinoId,
     @NotNull @Positive BigDecimal valorReal, // Valor valorizado que deseja enviar
-    @NotBlank String requestKey // UUID único gerado no clique do botão
+    @NotBlank String requestKey // chave de idempotência gerada pelo cliente
 ) {}

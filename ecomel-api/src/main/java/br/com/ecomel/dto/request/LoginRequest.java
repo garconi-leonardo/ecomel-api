@@ -6,5 +6,5 @@ import jakarta.validation.constraints.NotBlank;
 public record LoginRequest(
 	@NotBlank String login, // Aceita e-mail OU código da carteira (AAA000)
     @NotBlank String senha,
-    @NotBlank String requestKey // UUID único gerado no clique do botão
+    @NotBlank String requestKey // chave de idempotência gerada pelo cliente
 ) {}

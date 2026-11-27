@@ -17,10 +17,6 @@ import java.util.List;
 
 public interface OrdemFavoRepository extends JpaRepository<OrdemFavo, Long> {
 
-    // =====================================================
-    // 🔥 MATCHING ENGINE (LOCK + PRICE-TIME PRIORITY)
-    // =====================================================
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         SELECT o FROM OrdemFavo o
@@ -48,20 +44,12 @@ public interface OrdemFavoRepository extends JpaRepository<OrdemFavo, Long> {
     List<OrdemFavo> findComprasParaMatch(@Param("preco") BigDecimal preco);
 
 
-    // =====================================================
-    // 📊 BOOK (PAGINADO)
-    // =====================================================
-
     Page<OrdemFavo> findByTipoAndStatus(
             TipoOrdem tipo,
             StatusOrdem status,
             Pageable pageable
     );
 
-
-    // =====================================================
-    // 📊 ORDENS POR CARTEIRA (PADRÃO CORRETO)
-    // =====================================================
 
     List<OrdemFavo> findByCarteiraIdAndStatusIn(
             Long carteiraId,
@@ -79,10 +67,6 @@ public interface OrdemFavoRepository extends JpaRepository<OrdemFavo, Long> {
             Collection<StatusOrdem> statuses
     );
 
-
-    // =====================================================
-    // 💰 SALDOS BLOQUEADOS (CRÍTICO FINANCEIRO)
-    // =====================================================
 
     @Query("""
         SELECT COALESCE(SUM(o.quantidadeRestante), 0)
@@ -110,10 +94,6 @@ public interface OrdemFavoRepository extends JpaRepository<OrdemFavo, Long> {
             @Param("status") Collection<StatusOrdem> status
     );
 
-
-    // =====================================================
-    // 🔥 IDEMPOTÊNCIA
-    // =====================================================
 
     boolean existsByRequestKey(String requestKey);
 

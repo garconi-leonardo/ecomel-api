@@ -10,12 +10,8 @@ import java.util.Optional;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    // =====================================================
-    // 🔐 IDENTIDADE PRINCIPAL (CRIPTO)
-    // =====================================================
-
     /**
-     * 🔥 Busca usuário pelo código da carteira (IDENTIDADE REAL DO SISTEMA)
+     * Busca usuário pelo código da carteira (identificador principal do usuário)
      */
     @Query("""
         SELECT u FROM Usuario u
@@ -29,7 +25,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     );
 
     /**
-     * 🔥 Busca usuário por ID (uso interno seguro)
+     * Busca usuário por ID (uso interno seguro)
      */
     @Query("""
         SELECT u FROM Usuario u
@@ -42,24 +38,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             @Param("status") StatusUsuario status
     );
 
-    // =====================================================
-    // ⚙️ OPCIONAL (E-MAIL NÃO É IDENTIDADE)
-    // =====================================================
-
     /**
-     * ⚠️ Apenas para validação (não usar como chave de negócio)
+     * Apenas para validação (não usar como chave de negócio)
      */
     boolean existsByEmail(String email);
 
     boolean existsByEmailAndIdNot(String email, Long id);
 
-    // =====================================================
-    // 🔄 LOGIN FLEXÍVEL (SE QUISER SUPORTAR AMBOS)
-    // =====================================================
-
     /**
-     * 🔥 Permite login por código da carteira OU e-mail (opcional)
-     * Mas a identidade real continua sendo a carteira
+     * Permite login pelo código da carteira ou pelo e-mail.
      */
     @Query("""
         SELECT u FROM Usuario u

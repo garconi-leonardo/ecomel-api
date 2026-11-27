@@ -21,10 +21,6 @@ public class CarteiraService {
     private final CarteiraRepository carteiraRepository;
     private final IndiceGlobalRepository indiceRepository;
 
-    // =====================================================
-    // 🔥 EXTRATO POR CÓDIGO DA CARTEIRA (PADRÃO CRIPTO)
-    // =====================================================
-
     @Transactional
     public CarteiraResponse obterExtratoPorCodigoCarteira(String codigoCarteira) {
 
@@ -39,14 +35,7 @@ public class CarteiraService {
         IndiceGlobal indice = indiceRepository.findFirstByAtivoTrue();
         BigDecimal indiceAtual = indice.getValor();
 
-        // =========================================
-        // 🔥 SINCRONIZA DIVIDENDOS (ANTES DE TUDO)
-        // =========================================
         sincronizarDividendos(carteira, indice);
-
-        // =========================================
-        // 🔥 SALDOS
-        // =========================================
 
         BigDecimal tokenTotal = carteira.getTokenEcomel();
         BigDecimal tokenDisponivel = carteira.getSaldoEcomelDisponivel();
@@ -54,20 +43,11 @@ public class CarteiraService {
         BigDecimal saldoFavosTotal = carteira.getSaldoFavos();
         BigDecimal saldoFavosDisponivel = carteira.getSaldoFavosDisponivel();
 
-        // 🔥 VALOR REAL (ECM * índice)
         BigDecimal saldoReal = tokenTotal.multiply(indiceAtual)
                 .setScale(8, RoundingMode.DOWN);
 
-        // =========================================
-        // 🔥 BLOQUEIOS (ORDENS)
-        // =========================================
-
         BigDecimal favosEmOrdem = carteira.getSaldoFavosBloqueado();
         BigDecimal ecmEmOrdem = carteira.getTokenEcomelBloqueado();
-
-        // =========================================
-        // 🔥 RESPONSE FINAL
-        // =========================================
 
         return new CarteiraResponse(
                 carteira.getCodigoCarteira(),
@@ -82,10 +62,6 @@ public class CarteiraService {
         );
     }
 
-    // =====================================================
-    // 🔥 EXTRATO POR USUÁRIO (USO INTERNO)
-    // =====================================================
-
     @Transactional(readOnly = true)
     public CarteiraResponse obterExtratoPorUsuario(Long usuarioId) {
 
@@ -99,12 +75,8 @@ public class CarteiraService {
         return obterExtratoPorCodigoCarteira(carteira.getCodigoCarteira());
     }
 
-    // =====================================================
-    // 🔥 DIVIDENDOS (FAVOS → ECM)
-    // =====================================================
-
     /**
-     * 🔥 APLICA RENDIMENTO DE FAVOS (DIVIDENDOS PASSIVOS)
+     * Aplica rendimento de favos (dividendos passivos)
      *
      * Fórmula:
      * lucro = (indiceGlobal - ultimoIndiceUsuario) * saldoFavos
@@ -130,7 +102,6 @@ public class CarteiraService {
             );
         }
 
-        // 🔥 checkpoint SEMPRE atualizado
         carteira.setUltimoIndiceFavo(indiceAtual);
     }
     

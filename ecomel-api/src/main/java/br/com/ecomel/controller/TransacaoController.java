@@ -29,17 +29,16 @@ public class TransacaoController {
     @PostMapping("/deposito")
     @Operation(summary = "Realizar depósito", description = "Injeta capital e valoriza o Índice Global em 5%")
     public ResponseEntity<Void> depositar(@RequestBody @Valid DepositoRequest request) {
-        // Adicionado o parâmetro requestKey para idempotência
-        userDetailsService.executarComRetry(() -> 
-        service.processarDeposito(request.usuarioId(), request.valor(), request.requestKey()));
+        userDetailsService.executarComRetry(() ->
+                service.processarDeposito(request.usuarioId(), request.valor(), request.requestKey()));
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/saque")
     @Operation(summary = "Realizar saque", description = "Retira capital e valoriza o Índice Global em 5%")
     public ResponseEntity<Void> sacar(@RequestBody @Valid SaqueRequest request) {
-        // Corrigido para SaqueRequest e adicionado requestKey
-    	userDetailsService.executarComRetry(() -> service.processarSaque(request.usuarioId(), request.valor(), request.requestKey()));
+        userDetailsService.executarComRetry(() ->
+                service.processarSaque(request.usuarioId(), request.valor(), request.requestKey()));
         return ResponseEntity.ok().build();
     }
     
@@ -52,8 +51,8 @@ public class TransacaoController {
     @PostMapping("/transferencia")
     @Operation(summary = "Transferência interna", description = "Envia ECM para outra carteira usando o código AAA111")
     public ResponseEntity<Void> transferir(@RequestBody @Valid TransferenciaRequest request) {
-        // Adicionado o parâmetro requestKey para idempotência
-    	userDetailsService.executarComRetry(() ->service.transferirInterno(request, request.requestKey()));
+        userDetailsService.executarComRetry(() ->
+                service.transferirInterno(request, request.requestKey()));
         return ResponseEntity.ok().build();
     }
 }

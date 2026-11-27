@@ -9,7 +9,7 @@ public class CalculoFinanceiroUtils {
     public static final int ESCALA_ECM = 18;
     public static final int ESCALA_FAVOS = 8;
 
-    // SEMPRE usamos DOWN para garantir que o sistema nunca pague mais do que deve
+    // Arredonda sempre para baixo para o sistema nunca creditar mais do que o devido.
     public static BigDecimal formatarEcm(BigDecimal valor) {
         return valor.setScale(ESCALA_ECM, RoundingMode.DOWN);
     }

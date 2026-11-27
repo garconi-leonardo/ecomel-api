@@ -28,15 +28,11 @@ public class OrdemFavoService {
 
     private static final int LIMITE_ORDENS = 50;
 
-    // =========================================
-    // 🔥 CRIAR ORDEM
-    // =========================================
     @Transactional
     public OrdemFavoResponse criarEProcessarOrdem(OrdemFavoRequest request) {
 
         validarRequest(request);
 
-        // 🔥 IDEMPOTÊNCIA
         if (repository.existsByRequestKey(request.requestKey())) {
             throw new BusinessException("Ordem já processada.");
         }
@@ -57,9 +53,6 @@ public class OrdemFavoService {
         return toResponse(ordem);
     }
 
-    // =========================================
-    // ❌ CANCELAR ORDEM
-    // =========================================
     @Transactional
     public void cancelarOrdem(Long usuarioId, Long ordemId) {
 
@@ -77,9 +70,6 @@ public class OrdemFavoService {
         carteiraRepository.save(carteira);
     }
 
-    // =========================================
-    // 📊 LISTAR ORDENS ABERTAS
-    // =========================================
     @Transactional(readOnly = true)
     public List<OrdemFavoResponse> listarOrdensAbertas(long usuarioId) {
     	
@@ -122,17 +112,15 @@ public class OrdemFavoService {
             throw new BusinessException("Usuário inválido.");
         }
 
-        // 🔹 Busca apenas ordens relevantes (ativas)
         List<OrdemFavo> ordens = repository.findByCarteiraIdAndStatusIn(
                 usuarioId,
                 List.of(
                         StatusOrdem.ABERTA,
                         StatusOrdem.PARCIALMENTE_EXECUTADA,
-                        StatusOrdem.EXECUTADA // opcional (histórico leve)
+                        StatusOrdem.EXECUTADA
                 )
         );
 
-        // 🔹 Mapeamento seguro para DTO
         return ordens.stream()
                 .map(o -> new OrdemFavoResponse(
                         o.getId(),
@@ -149,9 +137,6 @@ public class OrdemFavoService {
 
 
 
-    // =========================================
-    // 📜 HISTÓRICO
-    // =========================================
     @Transactional(readOnly = true)
     public List<OrdemFavoResponse> listarHistorico(Long usuarioId) {
 
@@ -167,9 +152,6 @@ public class OrdemFavoService {
                 .toList();
     }
 
-    // =========================================
-    // 🔒 BLOQUEIO
-    // =========================================
     private void bloquearSaldo(Carteira carteira, OrdemFavo ordem) {
 
         if (ordem.getTipo() == TipoOrdem.VENDA) {
@@ -195,9 +177,6 @@ public class OrdemFavoService {
         }
     }
 
-    // =========================================
-    // 🔓 LIBERAÇÃO
-    // =========================================
     private void liberarSaldo(Carteira carteira, OrdemFavo ordem) {
 
         if (ordem.getQuantidadeRestante().compareTo(BigDecimal.ZERO) <= 0) return;
@@ -217,9 +196,6 @@ public class OrdemFavoService {
         }
     }
 
-    // =========================================
-    // 🧠 CRIAÇÃO DE ORDEM
-    // =========================================
     private OrdemFavo criarOrdem(OrdemFavoRequest request, Carteira carteira) {
 
         OrdemFavo ordem = new OrdemFavo();
@@ -234,18 +210,11 @@ public class OrdemFavoService {
         return ordem;
     }
 
-    // =========================================
-    // 🔍 BUSCAS
-    // =========================================
-
     private OrdemFavo buscarOrdem(Long ordemId) {
         return repository.findById(ordemId)
                 .orElseThrow(() -> new BusinessException("Ordem não encontrada."));
     }
 
-    // =========================================
-    // 🔐 VALIDAÇÕES
-    // =========================================
     private void validarRequest(OrdemFavoRequest request) {
 
         if (request.quantidade().compareTo(BigDecimal.ZERO) <= 0) {
@@ -282,9 +251,6 @@ public class OrdemFavoService {
         }
     }
 
-    // =========================================
-    // 🔄 MAPPER
-    // =========================================
     private OrdemFavoResponse toResponse(OrdemFavo ordem) {
         return new OrdemFavoResponse(
                 ordem.getId(),

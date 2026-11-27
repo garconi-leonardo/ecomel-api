@@ -40,9 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .filter(tokenProvider::validarToken)
                 .ifPresent(jwt -> authenticateUser(jwt, request));
         } catch (Exception ex) {
-            // Logar o erro impede que o filtro "morra" silenciosamente
             log.error("Não foi possível definir a autenticação do usuário no contexto de segurança", ex);
-            log.error(ex.getMessage());
         }
 
         filterChain.doFilter(request, response);

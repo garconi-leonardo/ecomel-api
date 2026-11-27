@@ -26,10 +26,6 @@ public class CarteiraController {
     private final CarteiraService carteiraService;
     private final OrdemFavoService ordemFavoService;
 
-    // =====================================================
-    // 🔐 CONSULTA COMPLETA (USUÁRIO LOGADO)
-    // =====================================================
-
     @GetMapping("/me/detalhado/{usuarioId}")
     @Operation(
         summary = "Consulta completa da carteira",
@@ -37,23 +33,16 @@ public class CarteiraController {
     )
     public ResponseEntity<CarteiraDetalhadaResponse> obterCompleto(@PathVariable Long usuarioId) {
 
-        // 🔹 1. Extrato da carteira (via ID)
         CarteiraResponse resumo = carteiraService
                 .obterExtratoPorUsuario(usuarioId);
 
-        // 🔹 2. Ordens da carteira (via ID)
         List<OrdemFavoResponse> ordens = ordemFavoService
                 .listarOrdensPorUsuario(usuarioId);
 
-        // 🔹 3. Resposta final
         return ResponseEntity.ok(
                 new CarteiraDetalhadaResponse(resumo, ordens)
         );
     }
-
-    // =====================================================
-    // 🔍 CONSULTA POR ID (ADMIN / INTERNA)
-    // =====================================================
 
     @GetMapping("/{usuarioId}")
     @Operation(

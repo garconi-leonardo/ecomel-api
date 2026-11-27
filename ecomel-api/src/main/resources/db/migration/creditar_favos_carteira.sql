@@ -12,7 +12,7 @@ DECLARE
     v_indice_atual DECIMAL(38, 18);
 BEGIN
 
-    -- 🔒 1. LOCK NA CARTEIRA
+    -- 1. lock na carteira
     SELECT id
     INTO v_carteira_id
     FROM carteiras
@@ -23,27 +23,27 @@ BEGIN
         RAISE EXCEPTION 'Carteira não encontrada';
     END IF;
 
-    -- 🔒 2. LOCK NO ÍNDICE GLOBAL
+    -- 2. lock no índice global
     SELECT indice_favo_acumulado
     INTO v_indice_atual
     FROM indice_global
     WHERE ativo = TRUE
     FOR UPDATE;
 
-    -- 💰 3. ATUALIZA SALDO DE FAVOS
+    -- 3. atualiza saldo de favos
     UPDATE carteiras
     SET saldo_favos = saldo_favos + p_quantidade,
         atualizado_em = CURRENT_TIMESTAMP,
         atualizado_por = 'SCRIPT_FAVOS'
     WHERE id = v_carteira_id;
 
-    -- 🧠 4. SINCRONIZA ÍNDICE DE DIVIDENDO
+    -- 4. sincroniza índice de dividendo
     -- (evita ganhar dividendos retroativos indevidos)
     UPDATE carteiras
     SET ultimo_indice_favo = v_indice_atual
     WHERE id = v_carteira_id;
 
-    -- 🧾 5. REGISTRA TRANSAÇÃO
+    -- 5. registra transação
     INSERT INTO transacoes (
         carteira_id,
         tipo,

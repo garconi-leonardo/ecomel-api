@@ -18,7 +18,7 @@ public class Usuario extends BaseAuditavel {
     @Column(nullable = false)
     private String nome;
 
-    @Column(unique = true) // Removido nullable=false
+    @Column(unique = true)
     private String email;
 
     @Column(nullable = false)
@@ -31,7 +31,6 @@ public class Usuario extends BaseAuditavel {
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Carteira carteira;
 
-    // Relacionamento para perfis de acesso (Roles) futuramente no Security
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "usuario_perfis", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "perfil")

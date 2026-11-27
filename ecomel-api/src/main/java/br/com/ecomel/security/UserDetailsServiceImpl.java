@@ -19,10 +19,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
 
-    // =====================================================
-    // 🔐 AUTENTICAÇÃO POR CÓDIGO DA CARTEIRA (PADRÃO CRIPTO)
-    // =====================================================
-
     @Override
     public UserDetails loadUserByUsername(String codigoCarteira) throws UsernameNotFoundException {
 
@@ -33,17 +29,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 );
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(usuario.getCarteira().getCodigoCarteira()) // 🔥 identidade real
+                .withUsername(usuario.getCarteira().getCodigoCarteira()) //  identidade real
                 .password(usuario.getSenha())
                 .authorities(Collections.emptyList()) // adicionar roles se necessário
                 .accountLocked(!usuario.isAtivo())
                 .disabled(!usuario.isAtivo())
                 .build();
     }
-
-    // =====================================================
-    // 🔁 RETRY PARA CONCORRÊNCIA (LOCK OTIMISTA)
-    // =====================================================
 
     public void executarComRetry(Runnable operacao) {
         int tentativas = 0;
@@ -62,7 +54,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 }
 
                 try {
-                    Thread.sleep(50); // 🔹 pequeno backoff
+                    Thread.sleep(50); //  pequeno backoff
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                 }
