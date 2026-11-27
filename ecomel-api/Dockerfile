@@ -1,12 +1,14 @@
-# Estágio 1: Build com Maven e Java 21
-FROM maven:3.9.5-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY . .
-RUN mvn clean package -DskipTests
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q clean package -DskipTests
 
-# Estágio 2: Runtime leve
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /app/target/*.jar app.jar
+USER app
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
