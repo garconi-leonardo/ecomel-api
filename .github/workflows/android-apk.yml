@@ -7,6 +7,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -34,3 +37,10 @@ jobs:
           name: ecomel-v2-apk
           path: prototipo-v2/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Publicar APK com link direto (release app-v2-teste)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ECOMEL-v2.apk
+          gh release view app-v2-teste >/dev/null 2>&1 || gh release create app-v2-teste --target "$GITHUB_SHA" --prerelease --title "ECOMEL v2 · app de teste" --notes "APK de teste do protótipo ECOMEL v2. Dados fictícios, sem login."
+          gh release upload app-v2-teste ECOMEL-v2.apk --clobber
