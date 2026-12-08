@@ -6,7 +6,11 @@ App navegável da carteira ECOMEL com um motor financeiro simulado no navegador.
 
 ## Telas
 
-Painel, Carteira, Cotação, Depositar, Sacar, Transferir, Mercado de FAVOS, Histórico e Administração (com a saúde do sistema: cobertura da liquidez, FAVOS emitidos e bloqueios).
+Painel, Carteira, Cotação, Depositar, Sacar, Transferir, Mercado de FAVOS, Histórico, **Teste de regra** e Administração (com a saúde do sistema: cobertura da liquidez, FAVOS emitidos e bloqueios).
+
+### Teste de regra
+
+Tela para validar a regra de negócio do ECOMEL e dos FAVOS com até 5 lançamentos (depósito ou saque, carteira e valor) e a quantidade de FAVOS de cada carteira. Mostra, a cada lançamento, a taxa, o lastro, os dividendos, a liquidez e o índice; o saldo em R$ e em ECM de cada carteira; e o comparativo entre a valorização do ECM e a rentabilidade por FAVO. Sem login e sem gravar nada: os valores ficam só em memória.
 
 ## O que o motor v2 corrige em relação à API atual
 
@@ -21,7 +25,7 @@ Também em `simulador-execucao.html`: o simulador passo a passo da lógica atual
 
 ## Rodar
 
-- **Navegador:** abra `web/index.html`. Servido por HTTPS, vira PWA instalável (manifesto, ícones e service worker prontos).
+- **Navegador:** abra `web/index.html`. Servido por HTTPS, pode ser instalado como PWA (manifesto e ícones prontos). Nada é gravado no aparelho.
 - **APK Android (GitHub Actions):** todo push que mexe em `prototipo-v2/` roda o workflow *APK Android (protótipo v2)* e publica o `app-debug.apk` em *Actions › execução › Artifacts*. Também dá para disparar manualmente em *Run workflow*.
 - **APK local:** precisa de Node 22, JDK 21 e Android SDK.
 
@@ -37,7 +41,7 @@ Para abrir no Android Studio: `npx cap open android`.
 
 ```
 prototipo-v2/
-├── web/                  # app (index.html, manifest, ícones, service worker)
+├── web/                  # app (index.html, manifest, ícones)
 ├── android/              # projeto nativo gerado pelo Capacitor 7
 ├── capacitor.config.json # appId br.com.ecomel.app
 ├── simulador-execucao.html
