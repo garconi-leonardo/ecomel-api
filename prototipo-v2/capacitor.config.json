@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.ecomel.app",
+  "appName": "ECOMEL",
+  "webDir": "web",
+  "android": { "backgroundColor": "#050505" }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ECOMEL</string>
+    <string name="title_activity_main">ECOMEL</string>
+    <string name="package_name">br.com.ecomel.app</string>
+    <string name="custom_url_scheme">br.com.ecomel.app</string>
+</resources>

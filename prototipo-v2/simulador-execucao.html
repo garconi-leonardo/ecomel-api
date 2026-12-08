@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador ECOMEL API</title>
+<meta name="claude:search" content="Simulador interativo da API ECOMEL que reproduz no navegador a lógica de depósito, saque, transferência, dividendos de FAVOS e o livro de ofertas com casamento de ordens. A pessoa executa operações, vê o passo a passo dos métodos de serviço, o índice global evoluindo em gráfico, as carteiras e verificações de consistência. Visual de ficha técnica com faixa azul cobalto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ficha técnica precisa, sóbria, de engenharia
+   IDEA: painel de bancada que executa os services Java passo a passo
+   PICTURE: gráfico do índice + barra de rateio da taxa + trilha de execução
+   COLOUR/TYPE: cobalto #1240e0, branco, preto, zonas #eef2ff; Space Grotesk + Inter
+   LAYOUT: faixa de título, grade de painéis alinhados, achados ao fim */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d5dcf3,#262f52);--co:#1240e0;--co2:light-dark(#1240e0,#6f8cff);--ok:light-dark(#0b7a43,#4fd18e);--bad:light-dark(#c4202f,#ff6b78);--warn:light-dark(#9a5b00,#f3b34c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:22px}.mut{color:var(--mut);font-size:14px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
+button{background:var(--co);color:#fff;border:0;padding:0 16px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--co2);border:1px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6f8cff;outline-offset:2px}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th{font-weight:600;color:var(--mut);font-size:13px}th:first-child,td:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<style>.strip{background:var(--co);color:#fff}.strip h1{font-size:clamp(28px,4vw,44px)}.strip p{margin:8px 0 0;max-width:70ch;opacity:.9}.strip a{color:#fff}</style>
+<header class="strip band"><div class="wrap">
+<h1>Simulador de execução da ECOMEL API</h1>
+<p>Reproduz no navegador a lógica de <b>garconi-leonardo/ecomel-api</b> (commit d4a4123, 27/11/2026): TransacaoService, DistribuicaoService, OrdemFavoService e MatchingEngineService, exatamente como estão escritos hoje, inclusive os pontos que parecem bugs.</p>
+</div></header>
+
+<style>.top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px}.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px}.form{display:grid;gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:13px;color:var(--mut);display:grid;gap:4px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}.kpi b{display:block;font:600 clamp(20px,2.4vw,28px)/1.1 "Space Grotesk",sans-serif}.kpi span{font-size:13px;color:var(--mut)}.msg{font-size:14px;min-height:22px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}.split{display:flex;height:34px;border-radius:6px;overflow:hidden;margin-top:6px}.split div{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.btns{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:860px){.top{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<section class="band"><div class="wrap top">
+ <div class="panel form" id="frm">
+  <h2>Executar operação</h2>
+  <label>Operação<select id="op">
+   <option value="dep">Depósito (POST /transacoes/deposito)</option>
+   <option value="saq">Saque (POST /transacoes/saque)</option>
+   <option value="tra">Transferência (POST /transacoes/transferencia)</option>
+   <option value="ord">Ordem de FAVOS (POST /ordens)</option>
+   <option value="can">Cancelar ordem</option>
+   <option value="adm">Crédito de FAVOS (procedure SQL creditar_favos_carteira)</option>
+   <option value="con">Consultar saldo (GET /carteiras/{id})</option>
+  </select></label>
+  <label>Carteira<select id="u"></select></label>
+  <div id="f-dest"><label>Destino<select id="d"></select></label></div>
+  <div id="f-tipo" class="row2"><label>Tipo<select id="tipo"><option>COMPRA</option><option>VENDA</option></select></label><label>Preço (ECM/FAVO)<input id="preco" type="number" step="0.01" value="2"></label></div>
+  <div id="f-ordem"><label>Ordem<select id="oid"></select></label></div>
+  <div id="f-val"><label id="lval">Valor (R$)<input id="val" type="number" step="0.01" value="1000"></label></div>
+  <button id="run">Executar</button>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="btns"><button class="ghost" id="demo">Rodar roteiro de exemplo</button><button class="ghost" id="undo">Desfazer</button><button class="ghost" id="reset">Zerar</button></div>
+ </div>
+ <div>
+  <div class="kpis">
+   <div class="kpi"><span>Índice ECM (R$)</span><b class="num" id="k1"></b></div>
+   <div class="kpi"><span>Liquidez total</span><b class="num" id="k2"></b></div>
+   <div class="kpi"><span>ECM em circulação</span><b class="num" id="k3"></b></div>
+   <div class="kpi"><span>Índice FAVO acumulado</span><b class="num" id="k4"></b></div>
+  </div>
+  <div class="panel"><h3 style="font-size:16px">Valor do índice a cada operação</h3><div class="fig"><svg id="ch"></svg></div></div>
+  <div class="panel" style="margin-top:12px"><h3 style="font-size:16px">Rateio da taxa da última operação</h3><div id="split"></div></div>
+ </div>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}ol.trace{margin:10px 0 0;padding:0;list-style:none;counter-reset:s;font-size:14px}ol.trace li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);animation:in .25s both}ol.trace li::before{content:counter(s);font:600 13px "Space Grotesk";color:var(--co2)}ol.trace code{font-size:12px;color:var(--co2)}ol.trace .x{color:var(--bad)}@keyframes in{from{opacity:0;transform:translateY(4px)}}@media(max-width:860px){.two{grid-template-columns:1fr}}</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div><h2>Carteiras</h2><p class="mut">Saldo real = ECM × índice. "Div. pendente" é o que a próxima consulta ou operação creditaria.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Carteira</th><th>ECM</th><th>ECM bloq.</th><th>Saldo R$</th><th>FAVOS</th><th>FAVOS bloq.</th><th>Div. pendente</th></tr></thead><tbody id="tw"></tbody></table></div>
+  <h2 style="margin-top:28px">Livro de ofertas de FAVOS</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Carteira</th><th>Tipo</th><th>Preço</th><th>Original</th><th>Restante</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+ </div>
+ <div><h2>Trilha de execução</h2><p class="mut" id="tt">Execute uma operação para ver cada passo do service.</p><ol class="trace" id="tr"></ol></div>
+</div></section>
+
+<style>.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 24px}.inv div{border:1px solid var(--line);border-radius:10px;padding:14px}.inv b{display:block;font:600 20px "Space Grotesk"}.st-ok{color:var(--ok)}.st-bad{color:var(--bad)}.bugs{display:grid;gap:12px}.bugs article{border-left:4px solid var(--co);padding:4px 0 4px 14px}.bugs h3{font-size:17px}.bugs p{margin:4px 0 0;font-size:15px}.bugs code{font-size:13px;color:var(--co2)}@media(max-width:860px){.inv{grid-template-columns:1fr}}</style>
+<section class="band" style="background:var(--zone)"><div class="wrap">
+ <h2>Verificações de consistência ao vivo</h2>
+ <div class="inv" id="inv"></div>
+ <h2>O que a simulação revela no código atual</h2>
+ <p class="mut">Rode o roteiro de exemplo para ver cada item acontecer nas tabelas acima.</p>
+ <div class="bugs">
+  <article><h3>Execução de ordem não debita quem paga</h3><p>Em <code>MatchingEngineService.executarTroca</code> o vendedor só tem os FAVOS desbloqueados (<code>saldoFavosBloqueado -= qtd</code>), sem reduzir <code>saldoFavos</code>; o comprador só tem o ECM desbloqueado, sem reduzir <code>tokenEcomel</code>. A cada negócio surgem FAVOS e ECM do nada.</p></article>
+  <article><h3>Sobra da ordem é liberada e ainda creditada</h3><p><code>liberarSaldoRestante</code> roda logo após o casamento, mesmo com a ordem ainda aberta no livro: soma o restante de volta a <code>saldoFavos</code>/<code>tokenEcomel</code> (saldo que nunca saiu) e zera o bloqueio. A ordem segue negociável sem garantia, e cancelá-la depois deixa o bloqueado negativo.</p></article>
+  <article><h3>Ordem contra si mesmo derruba a operação</h3><p>As queries de casamento não excluem a própria carteira; ao encontrar ordem própria, o self-trade lança exceção e toda a transação é revertida, mesmo havendo outras contrapartes.</p></article>
+  <article><h3>Primeiro depósito usa 1 ECM fantasma</h3><p><code>obterTotalEcm()</code> devolve 1 quando não há ECM, então o primeiro índice vira (liquidez)/(tokens+1) em vez de (liquidez)/(tokens).</p></article>
+  <article><h3>Dividendos de FAVOS não têm lastro</h3><p>Quando há detentores, os 4,01% viram crédito de ECM via índice, mas o valor em reais não entra em <code>liquidezTotal</code>. O ECM cresce sem reais por trás e a cobertura cai abaixo de 100%. Os 0,99% operacionais não são registrados em lugar nenhum.</p></article>
+  <article><h3>Crédito manual apaga dividendos pendentes</h3><p>A procedure <code>creditar_favos_carteira</code> grava <code>ultimo_indice_favo</code> sem antes pagar o que a carteira tinha a receber. Ela também filtra por <code>codigo_endereco</code>, coluna que não existe na migration V1 (lá é <code>codigo_carteira</code>).</p></article>
+ </div>
+ <p class="mut" style="margin-top:20px">Simplificações: números em ponto flutuante do JavaScript (o código usa BigDecimal com 18 casas, truncando para baixo); sem JWT, concorrência nem idempotência; carteiras e valores de exemplo fictícios.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({ix:{valor:1,liq:0,ifa:0},cs:[['Ana','ECM-000001'],['Bruno','ECM-000002'],['Carla','ECM-000003'],['Davi','ECM-000004']].map(([n,c],i)=>({id:i+1,nome:n,cod:c,ecm:0,ecmB:0,fav:0,favB:0,ult:0})),ords:[],execs:0,emit:0,oper:0,hist:[{v:1,l:'início'}],seq:1});
+let S=fresh(),undo=[],trace=[],lastSplit=null;
+class Biz extends Error{}
+const T=(m,t,x)=>trace.push({m,t,x});
+const C=id=>S.cs.find(c=>c.id===id);
+const totEcm=()=>S.cs.reduce((a,c)=>a+c.ecm,0);
+const totFav=()=>S.cs.reduce((a,c)=>a+c.fav,0);
+function rendimento(c){ // DistribuicaoService.aplicarRendimentoFavos
+ if(c.fav<=0){T('aplicarRendimentoFavos','Carteira sem FAVOS: nada a creditar.');return}
+ const d=S.ix.ifa-c.ult;if(d<=0){T('aplicarRendimentoFavos','Sem dividendos novos.');return}
+ const g=d*c.fav;c.ecm+=g;c.ult=S.ix.ifa;T('aplicarRendimentoFavos',`Credita ${fm(g,6)} ECM de dividendos (${fm(d,8)} × ${fm(c.fav,4)} FAVOS).`);
+}
+function distribuir(fb,R){
+ if(totFav()>0){const inc=fb/totFav();S.ix.ifa+=inc;T('distribuirTaxaFavos',`4,01% = R$ ${fm(R*.0401)} → ${fm(fb,6)} ECM ÷ ${fm(totFav(),4)} FAVOS: índice FAVO +${fm(inc,8)}. Nenhum real entra na liquidez.`)}
+ else{S.ix.liq+=R*.0401;T('processar*',`Ninguém tem FAVOS: os R$ ${fm(R*.0401)} vão para a liquidez (o índice não é recalculado aqui).`)}
+}
+const ops={
+ dep(u,R){if(!(R>0))throw new Biz('Valor inválido.');const c=C(u);T('processarDeposito',`Lock no índice global; carteira ${c.cod}.`);rendimento(c);
+  const liq=R*.9,las=R*.05,tot0=totEcm(),tot=tot0===0?1:tot0;
+  T('obterTotalEcm',tot0===0?'Nenhum ECM em circulação: devolve 1 (ECM fantasma).':`ECM em circulação: ${fm(tot,6)}.`,tot0===0);
+  const tk=liq/S.ix.valor;S.ix.liq+=liq+las;c.ecm+=tk;
+  T('processarDeposito',`Taxa 10% = R$ ${fm(R*.1)}. Líquido R$ ${fm(liq)} ÷ índice ${fm(S.ix.valor,6)} = ${fm(tk,6)} ECM. Liquidez += líquido + lastro 5% (R$ ${fm(liq+las)}).`);
+  S.ix.valor=S.ix.liq/(tot+tk);T('processarDeposito',`Novo índice = ${fm(S.ix.liq)} ÷ ${fm(tot+tk,6)} = ${fm(S.ix.valor,6)}.`);
+  distribuir(R*.0401/S.ix.valor,R);S.oper+=R*.0099;T('processarDeposito',`0,99% operacional (R$ ${fm(R*.0099)}) não é registrado.`);lastSplit=R;return `Depósito de R$ ${fm(R)} concluído.`},
+ saq(u,R){if(!(R>0))throw new Biz('Valor inválido.');const c=C(u);T('processarSaque',`Lock no índice global; carteira ${c.cod}.`);rendimento(c);
+  const need=R/S.ix.valor;T('processarSaque',`Precisa de ${fm(need,6)} ECM (R$ ${fm(R)} ÷ ${fm(S.ix.valor,6)}). Disponível: ${fm(c.ecm-c.ecmB,6)}.`);
+  if(c.ecm-c.ecmB<need)throw new Biz('Saldo insuficiente para saque.');
+  const tot0=totEcm(),tot=tot0===0?1:tot0;c.ecm-=need;const l=S.ix.liq-R+R*.05;
+  T('processarSaque',`Liquidez = ${fm(S.ix.liq)} − ${fm(R)} + lastro ${fm(R*.05)} = ${fm(l)}. Usuário recebe R$ ${fm(R*.9)}.`);
+  if(l<0)throw new Biz('Liquidez insuficiente.');S.ix.liq=l;const n=tot-need;S.ix.valor=n>0?l/n:1;
+  T('processarSaque',`Novo índice = ${fm(S.ix.valor,6)}.`);distribuir(R*.0401/S.ix.valor,R);S.oper+=R*.0099;lastSplit=R;return `Saque de R$ ${fm(R)} concluído (R$ ${fm(R*.9)} líquidos).`},
+ tra(u,R,_p,_t,d){if(!(R>0))throw new Biz('Valor inválido.');if(u===d)throw new Biz('Transferência inválida.');const o=C(u),de=C(d),tk=R/S.ix.valor;
+  T('transferirInterno',`R$ ${fm(R)} = ${fm(tk,6)} ECM. Sem taxa e sem sincronizar dividendos.`);if(o.ecm-o.ecmB<tk)throw new Biz('Saldo insuficiente.');
+  o.ecm-=tk;de.ecm+=tk;T('transferirInterno',`${o.cod} → ${de.cod}.`);lastSplit=null;return 'Transferência concluída.'},
+ adm(u,q){if(!(q>0))throw new Biz('Quantidade inválida.');const c=C(u);const pend=(S.ix.ifa-c.ult)*c.fav;c.fav+=q;c.ult=S.ix.ifa;S.emit+=q;
+  T('creditar_favos_carteira',`+${fm(q,4)} FAVOS e ultimo_indice_favo = ${fm(S.ix.ifa,8)}.`);if(pend>0)T('creditar_favos_carteira',`Dividendos pendentes de ${fm(pend,6)} ECM foram perdidos.`,true);lastSplit=null;return `${fm(q,4)} FAVOS creditados.`},
+ con(u){const c=C(u);T('obterExtratoPorCodigoCarteira',`Consulta ${c.cod}.`);const d=S.ix.ifa-c.ult;if(d>0&&c.fav>0){const g=d*c.fav;c.ecm+=g;T('sincronizarDividendos',`Credita ${fm(g,6)} ECM.`)}c.ult=S.ix.ifa;lastSplit=null;return `Saldo: ${fm(c.ecm,6)} ECM = R$ ${fm(c.ecm*S.ix.valor)}.`},
+ ord(u,q,p,tipo){if(!(q>0))throw new Biz('Quantidade inválida.');if(!(p>0))throw new Biz('Preço inválido.');const c=C(u);
+  if(tipo==='VENDA'){if(c.fav-c.favB<q)throw new Biz('Saldo de FAVOS insuficiente.');c.favB+=q;T('bloquearSaldo',`Bloqueia ${fm(q,4)} FAVOS.`)}
+  else{const tk=q*p;if(c.ecm-c.ecmB<tk)throw new Biz('Saldo ECM insuficiente.');c.ecmB+=tk;T('bloquearSaldo',`Bloqueia ${fm(tk,6)} ECM (${fm(q,4)} × ${fm(p,4)}).`)}
+  const n={id:S.seq++,c:u,tipo,p,q0:q,q,st:'ABERTA',t:Date.now()+S.seq};S.ords.push(n);T('criarEProcessarOrdem',`Ordem #${n.id} ${tipo} criada.`);
+  const live=o=>o.st==='ABERTA'||o.st==='PARCIALMENTE_EXECUTADA';
+  const comp=S.ords.filter(o=>o!==n&&live(o)&&(tipo==='COMPRA'?o.tipo==='VENDA'&&o.p<=p:o.tipo==='COMPRA'&&o.p>=p)).sort((a,b)=>tipo==='COMPRA'?a.p-b.p||a.t-b.t:b.p-a.p||a.t-b.t);
+  T('processarMatch',`${comp.length} ordem(ns) compatível(is) no livro.`);
+  for(const a of comp){if(n.q<=0)break;const qt=Math.min(n.q,a.q),pe=a.p,vol=qt*pe;
+   const cb=C(tipo==='COMPRA'?n.c:a.c),vd=C(tipo==='VENDA'?n.c:a.c);if(cb.id===vd.id)throw new Biz('Self-trade não permitido. Toda a ordem foi revertida.');
+   cb.fav+=qt;vd.favB-=qt;vd.ecm+=vol;cb.ecmB-=vol;
+   T('executarTroca',`#${n.id}×#${a.id}: ${fm(qt,4)} FAVOS a ${fm(pe,4)}. Comprador +${fm(qt,4)} FAVOS; vendedor só desbloqueia (saldo de FAVOS não cai).`,true);
+   T('executarTroca',`Vendedor +${fm(vol,6)} ECM; comprador só desbloqueia ${fm(vol,6)} ECM (saldo de ECM não cai).`,true);
+   if(tipo==='COMPRA'&&p>pe){const e=qt*(p-pe);cb.ecm+=e;cb.ecmB-=e;T('executarTroca',`Estorno de ${fm(e,6)} ECM ao comprador (credita em vez de só desbloquear).`,true)}
+   n.q-=qt;a.q-=qt;a.st=a.q<=1e-12?'EXECUTADA':'PARCIALMENTE_EXECUTADA';S.execs++;}
+  if(n.q>1e-12){if(tipo==='VENDA'){c.fav+=n.q;c.favB-=n.q}else{const v=n.q*p;c.ecm+=v;c.ecmB-=v}
+   T('liberarSaldoRestante',`Restante ${fm(n.q,4)} é liberado e creditado de novo, mas a ordem continua no livro sem bloqueio.`,true)}
+  n.st=n.q<=1e-12?'EXECUTADA':n.q<n.q0?'PARCIALMENTE_EXECUTADA':'ABERTA';lastSplit=null;return `Ordem #${n.id}: ${n.st}.`},
+ can(u,_,__,___,oid){const o=S.ords.find(x=>x.id===oid);if(!o)throw new Biz('Ordem não encontrada.');if(o.c!==u)throw new Biz('Ordem não pertence à carteira.');
+  if(o.st==='EXECUTADA'||o.st==='CANCELADA')throw new Biz('Ordem já finalizada.');const c=C(u);
+  if(o.tipo==='VENDA'){c.favB-=o.q;T('liberarSaldo',`Desbloqueia ${fm(o.q,4)} FAVOS.`,c.favB<-1e-9)}else{c.ecmB-=o.q*o.p;T('liberarSaldo',`Desbloqueia ${fm(o.q*o.p,6)} ECM.`,c.ecmB<-1e-9)}
+  if(c.favB<-1e-9||c.ecmB<-1e-9)T('cancelarOrdem','O saldo já tinha sido liberado na criação: bloqueado fica negativo.',true);o.st='CANCELADA';lastSplit=null;return `Ordem #${o.id} cancelada.`}
+};
+function exec(op,u,v,p,tipo,d,oid,quiet){
+ const snap=JSON.stringify(S);trace=[];let m,ok=true;
+ try{m=ops[op](u,v,p,tipo,oid??d);}catch(e){if(!(e instanceof Biz))throw e;S=JSON.parse(snap);T('@Transactional','Rollback: '+e.message,true);m=e.message;ok=false}
+ if(ok){undo.push(snap);S.hist.push({v:S.ix.valor,l:m})}
+ if(!quiet)render(m,ok);return ok}
+function render(m,ok){
+ $('k1').textContent=fm(S.ix.valor,6);$('k2').textContent='R$ '+fm(S.ix.liq);$('k3').textContent=fm(totEcm(),4);$('k4').textContent=fm(S.ix.ifa,8);
+ $('tw').innerHTML=S.cs.map(c=>{const pd=c.fav>0?Math.max(0,(S.ix.ifa-c.ult)*c.fav):0,neg=x=>x<-1e-9?' class="st-bad"':'';return `<tr><td>${esc(c.nome)} <span class="mut">${esc(c.cod)}</span></td><td class="num">${fm(c.ecm,4)}</td><td class="num"${neg(c.ecmB)}>${fm(c.ecmB,4)}</td><td class="num">${fm(c.ecm*S.ix.valor)}</td><td class="num">${fm(c.fav,4)}</td><td class="num"${neg(c.favB)}>${fm(c.favB,4)}</td><td class="num">${fm(pd,4)}</td></tr>`}).join('');
+ $('tb').innerHTML=S.ords.length?S.ords.slice().reverse().map(o=>`<tr><td>#${o.id}</td><td>${esc(C(o.c).nome)}</td><td>${o.tipo}</td><td class="num">${fm(o.p,4)}</td><td class="num">${fm(o.q0,4)}</td><td class="num">${fm(o.q,4)}</td><td>${o.st.replace('_',' ').toLowerCase()}</td></tr>`).join(''):'<tr><td colspan="7" class="mut" style="text-align:left">Nenhuma ordem ainda.</td></tr>';
+ if(m!==undefined){$('msg').textContent=m;$('msg').className='msg '+(ok?'ok':'err');$('tt').textContent=ok?'Passos da última operação:':'A operação falhou e foi revertida:';
+  $('tr').innerHTML=trace.map((s,i)=>`<li style="animation-delay:${i*60}ms"><div><code>${esc(s.m)}</code><div class="${s.x?'x':''}">${esc(s.t)}</div></div></li>`).join('')}
+ const R=lastSplit;$('split').innerHTML=R?`<div class="split num"><div style="flex:90;background:var(--co)">90% ECM · R$ ${fm(R*.9)}</div><div style="flex:5;background:#0b7a43" title="lastro"></div><div style="flex:4.01;background:#c47a00" title="favos"></div><div style="flex:.99;background:#6b7280"></div></div><div class="leg"><span><i style="background:var(--co)"></i>Usuário 90%</span><span><i style="background:#0b7a43"></i>Lastro 5% · R$ ${fm(R*.05)}</span><span><i style="background:#c47a00"></i>FAVOS 4,01% · R$ ${fm(R*.0401)}</span><span><i style="background:#6b7280"></i>Operacional 0,99% · R$ ${fm(R*.0099)}</span></div>`:'<p class="mut">Só depósitos e saques cobram taxa.</p>';
+ const ec=totEcm(),pend=S.cs.reduce((a,c)=>a+(c.fav>0?Math.max(0,(S.ix.ifa-c.ult)*c.fav):0),0),obr=(ec+pend)*S.ix.valor,cov=obr>0?S.ix.liq/obr*100:100,fv=totFav(),negs=S.cs.some(c=>c.ecmB<-1e-9||c.favB<-1e-9);
+ const card=(t,v,good,s)=>`<div><span class="mut">${t}</span><b class="num ${good?'st-ok':'st-bad'}">${v}</b><span class="mut">${s}</span></div>`;
+ $('inv').innerHTML=card('Cobertura da liquidez',fm(cov,1)+'%',cov>=99.99,`Liquidez R$ ${fm(S.ix.liq)} contra R$ ${fm(obr)} devidos (ECM + dividendos pendentes, ao índice atual).`)+card('FAVOS existentes vs emitidos',`${fm(fv,2)} / ${fm(S.emit,2)}`,Math.abs(fv-S.emit)<1e-6,'Só a procedure SQL deveria criar FAVOS.')+card('Bloqueios negativos',negs?'Sim':'Não',!negs,'Nenhum saldo bloqueado deveria ficar abaixo de zero.');
+ draw();
+ const ul=$('u').value||'1',dl=$('d').value||'2',opts=S.cs.map(c=>`<option value="${c.id}">${esc(c.nome)} · ${esc(c.cod)}</option>`).join('');$('u').innerHTML=opts;$('d').innerHTML=opts;$('u').value=ul;$('d').value=dl;
+ const live=S.ords.filter(o=>o.c===+$('u').value&&(o.st==='ABERTA'||o.st==='PARCIALMENTE_EXECUTADA'));$('oid').innerHTML=live.length?live.map(o=>`<option value="${o.id}">#${o.id} ${o.tipo} ${fm(o.q,2)} a ${fm(o.p,2)}</option>`).join(''):'<option value="">Sem ordens abertas</option>';
+ $('undo').disabled=!undo.length;
+}
+const s=$('ch');
+function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const h=S.hist,pl=W<520?8:52,pr=12,pt=14,pb=26,vs=h.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.1||.01,y0=lo-pad,y1=hi+pad;
+ const X=i=>pl+(h.length<2?0:i*(W-pl-pr)/(h.length-1)),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
+ let g='';for(let k=0;k<=3;k++){const v=y0+(y1-y0)*k/3,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>`+(W<520?'':`<text x="${pl-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fm(v,3)}</text>`)}
+ const pts=h.map((x,i)=>`${X(i)},${Y(x.v)}`).join(' ');
+ s.innerHTML=g+`<polyline points="${pts}" fill="none" stroke="var(--co2)" stroke-width="2.5" stroke-linejoin="round"/>`+h.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="${i===h.length-1?5:3}" fill="var(--co2)"><title>${esc(x.l)}: ${fm(x.v,6)}</title></circle>`).join('')+`<text x="${pl}" y="${H-6}" font-size="11" fill="var(--mut)">operação 0</text><text x="${W-pr}" y="${H-6}" font-size="11" text-anchor="end" fill="var(--mut)">operação ${h.length-1}</text>`}
+const ro=new ResizeObserver(draw);ro.observe(s);
+function vis(){const o=$('op').value;$('f-dest').hidden=o!=='tra';$('f-tipo').hidden=o!=='ord';$('f-ordem').hidden=o!=='can';$('f-val').hidden=o==='can'||o==='con';$('lval').firstChild.textContent=o==='ord'||o==='adm'?'Quantidade de FAVOS':'Valor (R$)'}
+$('op').addEventListener('change',vis);$('u').addEventListener('change',()=>render());
+$('run').addEventListener('click',()=>{const o=$('op').value;exec(o,+$('u').value,+$('val').value,+$('preco').value,$('tipo').value,+$('d').value,o==='can'?+$('oid').value:undefined)});
+$('undo').addEventListener('click',()=>{if(!undo.length)return;S=JSON.parse(undo.pop());trace=[];render('Última operação desfeita.',true)});
+$('reset').addEventListener('click',()=>{S=fresh();undo=[];trace=[];lastSplit=null;$('tr').innerHTML='';render('Estado zerado.',true)});
+$('demo').addEventListener('click',()=>{S=fresh();undo=[];lastSplit=null;
+ const steps=[['adm',1,100],['adm',2,50],['dep',3,1000],['dep',4,500],['ord',1,40,2,'VENDA'],['ord',3,30,2.5,'COMPRA'],['ord',4,20,1.8,'COMPRA'],['saq',3,300],['con',1]];
+ for(const [o,u,v,p,t] of steps)exec(o,u,v,p,t,2,undefined,true);
+ const own=S.ords.find(x=>x.c===4&&x.st==='ABERTA');if(own){exec('can',4,0,0,'',2,own.id,true)}
+ render('Roteiro executado: 2 créditos de FAVOS, 2 depósitos, 3 ordens, 1 saque, 1 consulta e 1 cancelamento.',true)});
+vis();render();
+}
+</script>
+</body></html>
